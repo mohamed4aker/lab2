@@ -1,0 +1,83 @@
+<div class="container py-4">
+
+  <!-- Header + cart -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="m-0">Products</h2>
+    <span class="badge bg-primary fs-6">
+      Cart: {{ cartCounter() }}
+    </span>
+  </div>
+
+  <!-- Filters -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-8">
+      <label for="searchInput" class="form-label">Search</label>
+      <input
+        id="searchInput"
+        type="text"
+        class="form-control form-control-lg"
+        placeholder="Search products by name..."
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+      />
+    </div>
+    <div class="col-md-4">
+      <label for="categorySelect" class="form-label">Category</label>
+      <select
+        id="categorySelect"
+        class="form-select form-select-lg"
+        [ngModel]="selectedCategory()"
+        (ngModelChange)="selectedCategory.set($event)">
+        <option [ngValue]="0">All Categories</option>
+        @for (category of categoryList; track category.Id) {
+          <option [ngValue]="category.Id">{{ category.Name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Product grid -->
+  <div class="row g-3">
+    @for (product of filteredProducts(); track product.Id) {
+      <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+        <div class="card h-100 text-center p-2">
+          <img
+            [src]="product.Img"
+            (error)="onImageError($event)"
+            [alt]="product.Name"
+            class="card-img-top mx-auto"
+            style="width: 100%; height: 200px; object-fit: contain;"
+          />
+          <div class="card-body d-flex flex-column">
+            <h3 class="card-title fs-5">{{ product.Name | uppercase | slice:0:10 }}</h3>
+            <p class="card-text mb-1">
+              Price: {{ product.Price | currency:'USD':'symbol':'1.2-2' }}
+            </p>
+            <p class="card-text text-muted">Qty: {{ product.Quantity }}</p>
+
+            <div class="mb-2">
+              @switch (product.Quantity) {
+                @case (0) { <span class="text-danger">Out Of Stock</span> }
+                @case (1) { <span class="text-warning">Last one</span> }
+                @case (2) { <span class="text-warning">Last two</span> }
+                @default  { <span class="text-success">In Stock</span> }
+              }
+            </div>
+
+            <button
+              class="btn btn-primary mt-auto"
+              (click)="addToCart(product)"
+              [disabled]="product.Quantity === 0">
+              Buy
+            </button>
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <div class="col-12 text-center mt-4">
+        <p class="text-muted">No products found matching "{{ searchText() }}"</p>
+      </div>
+    }
+  </div>
+
+</div>
